@@ -690,6 +690,52 @@ html.theme-anim,html.theme-anim *,html.theme-anim *::before,html.theme-anim *::a
 :where(html[data-theme=dark],html[data-theme=amoled]) .q-fb.ok{color:#4ADE80}
 
 .btn,.nav,.nav button,.card.tap,.simtab,.rtrack{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+/* ===== Desktop (>=1000px): sidebar + wide content ===== */
+:focus-visible{outline:2px solid var(--r);outline-offset:2px}
+.nbrand{display:none}
+@media(min-width:1000px){
+ :root{--sbw:264px;--cw:940px}
+ .app{max-width:none}
+
+ #splash{flex-direction:row}
+ .sh{height:auto;flex:1 1 50%;padding-top:0;border-radius:0 56px 56px 0;zoom:1.5}
+ .sbody{flex:1 1 50%;padding:48px 7vw;justify-content:center;gap:48px}
+ .sbody h1{font-size:76px;letter-spacing:-1.5px}
+ .sbody .tg{font-size:20px;margin-top:12px}
+ .sbody p.d{font-size:18px;margin-top:16px;max-width:460px}
+ .sbody .btn{max-width:360px}
+ #auth{padding-left:calc(46% + 24px);padding-right:24px}
+ #auth::before{content:"Learn.\A Compete.\A Evolve.";white-space:pre;position:fixed;left:0;top:0;bottom:0;width:46%;background:var(--kb);color:#fff;display:flex;align-items:flex-end;padding:56px;font-size:68px;font-weight:800;line-height:1.02;letter-spacing:-1px;border-radius:0 56px 56px 0}
+ #auth::after{content:"";position:fixed;left:-110px;top:-110px;width:340px;height:340px;border-radius:50%;background:var(--r)}
+ #auth{align-items:center}
+ #auth>*{width:100%;max-width:420px;flex:none}
+ #auth>:first-child{margin-top:auto}
+ #auth>:last-child{margin-bottom:auto}
+ #main.on{display:grid;grid-template-columns:var(--sbw) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+ .nav{grid-column:1;grid-row:1/span 2;position:relative;height:auto;flex-direction:column;justify-content:flex-start;gap:4px;padding:30px 14px 22px;border:0;border-radius:0 28px 28px 0}
+ .nbrand{display:block;color:#fff;font-weight:800;font-size:26px;letter-spacing:-.3px;padding:0 14px 26px}
+ .ind{display:none}
+ .nv{flex:none;flex-direction:row;justify-content:flex-start;align-items:center;gap:14px;height:50px;padding:0 16px;border-radius:16px;font-size:15px;font-weight:600;transition:background .25s,color .25s}
+ .nv span{font-size:15px;max-width:none}
+ .nv.on svg,.nv.on:active svg{transform:none}
+ .nv.on{background:var(--r);color:#fff}
+ .hd{grid-column:2;grid-row:1;padding:26px max(32px,calc((100% - var(--cw))/2)) 10px}
+ #pg{grid-column:2;grid-row:2}
+ .page{padding:4px max(32px,calc((100% - var(--cw))/2)) 56px}
+ #fs>*{width:100%;max-width:780px;margin-left:auto;margin-right:auto}
+ #fs{background:var(--g1)}
+ #fs>*{background:var(--w)}
+ #sh .sheet{width:min(620px,100%);margin:0 auto;max-height:88%}
+ #onb{left:var(--sbw);bottom:0;align-items:center;justify-content:center;padding:32px}
+ .tcard{max-width:520px}
+ #tt{left:calc(var(--sbw) + (100% - var(--sbw) - 420px)/2);right:auto;width:420px;top:14px}
+}
+@media(min-width:1000px) and (hover:hover){
+ .nv:hover:not(.on){background:rgba(255,255,255,.09);color:#fff}
+ .btn:hover:not([disabled]){filter:brightness(1.07)}
+ .tap:hover:not(:active){transform:translateY(-2px)}
+}
+
 </style>
 </head>
 <body>
@@ -731,7 +777,7 @@ html.theme-anim,html.theme-anim *,html.theme-anim *::before,html.theme-anim *::a
 <div id="main" class="layer">
   <div class="hd" id="hd"></div>
   <div id="pg"></div>
-  <nav class="nav" id="nav" style="--i:0"><i class="ind"></i></nav>
+  <nav class="nav" id="nav" style="--i:0"><div class="nbrand">SKILL<em>UP</em></div><i class="ind"></i></nav>
 </div>
 
 <div id="sh"></div>
@@ -4278,8 +4324,6 @@ XP всего|Total XP|Барлық XP
 Зафиксировать ответ|Lock answer|Жауапты бекіту
 Правда|True|Шындық
 Миф|Myth|Миф
-Автономный файл|Standalone file|Автономды файл
-Скачать автономный HTML|Download standalone HTML|Автономды HTML жүктеу
 ЕНТ|UNT|ҰБТ
 Прогноз|Forecast|Болжам
 Сдать тест|Take the test|Тест тапсыру
@@ -4368,9 +4412,6 @@ max|max|макс
 Лимит 3 пробника в месяц исчерпан|3 practice tests per month limit reached|Айына 3 сынақ лимиті бітті
 Не хватает вопросов для пары|Not enough questions for this pair|Жұпқа сұрақ жетпейді
 Код скопирован|Code copied|Код көшірілді
-Резервная копия отправлена|Backup shared|Резервтік көшірме жіберілді
-Прогресс скопирован в буфер (JSON)|Progress copied to clipboard (JSON)|Прогресс буферге көшірілді (JSON)
-Скачан файл skillup.html|Downloaded skillup.html|skillup.html файлы жүктелді
 Настройки|Settings|Баптаулар
 Язык|Language|Тіл
 Тема|Theme|Тақырып
@@ -4378,8 +4419,6 @@ max|max|макс
 Тёмная|Dark|Қараңғы
 Громкость уведомлений|Notification volume|Хабарландыру дыбысы
 Проверить звук|Test sound|Дыбысты тексеру
-Автономный файл|Standalone file|Автономды файл
-Скачать автономный HTML|Download standalone HTML|Автономды HTML жүктеу
 Выйти|Log out|Шығу
 Arena|Arena|Арена
 Shop|Shop|Дүкен
@@ -4571,7 +4610,7 @@ IT|IT|IT
 История|History|Тарих
 Грамотность|Literacy|Сауаттылық
 Чтение|Reading|Оқу
-Скачан файл skillup.html|Downloaded skillup.html|skillup.html файлы жүктелді`.split('\n').forEach(l=>{const a=l.split('|');if(a.length>=3)DICT[a[0]]=[a[1],a[2]]});
+`.split('\n').forEach(l=>{const a=l.split('|');if(a.length>=3)DICT[a[0]]=[a[1],a[2]]});
 const PAT=[
  [/^Привет, (.*)$/,'Hi, $1','Сәлем, $1'],[/^Добро пожаловать, (.*)$/,'Welcome, $1','Қош келдің, $1'],
  [/^(\d+) дн\.$/,'$1 d','$1 күн'],[/^(\d+) дн\. серия$/,'$1-day streak','$1 күн қатарынан'],
@@ -4732,8 +4771,6 @@ function settingsHTML(){
  <div class="segs" style="margin-top:12px"><button class="btn sm g" data-act="testsound">Проверить звук</button></div>
  <small class="lab">Обучение</small>
  <button class="btn g full" data-act="onbOpen">${ic('spark',16)}<span>Показать подсказки</span></button>
- <small class="lab">Автономный файл</small>
- <button class="btn g full" data-act="dlhtml">${ic('dl',16)}<span>Скачать автономный HTML</span></button>
  ${cur?`<button class="btn g full" style="margin-top:14px" data-act="logout">Выйти</button>`:''}</div>`}
 function setVol(v){SET.vol=+v;saveSet();const e=$('#volv');if(e)e.textContent=SET.vol+'%'}
 function refreshSettings(){if($('#sh').classList.contains('show')){setSheet(settingsHTML());walk($('#sh'),true)}}
@@ -4792,47 +4829,6 @@ H.settheme=function(el,a){
  themeAnimTid=setTimeout(()=>root.classList.remove('theme-anim'),460);
 };
 H.testsound=function(){if(SET.vol<=0){toast('Звук выключен','x');return}ping()};
-H.dlhtml=async function(){
- const inWebView=Boolean(window.flutter_inappwebview||/wv\b|Flutter/i.test(navigator.userAgent));
- const triggerBlob=(blob,name)=>{
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement('a');
-  a.href=url;a.download=name;a.style.display='none';
-  document.body.appendChild(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),4000);
- };
- if(inWebView){
-  try{
-   const backup=JSON.stringify({app:'SKILLUP',exportedAt:new Date().toISOString(),state:S,settings:SET},null,2);
-   if(navigator.share){
-    await navigator.share({title:'SKILLUP Backup',text:backup});
-    toast('Резервная копия отправлена','check');
-    return;
-   }
-   if(navigator.clipboard&&navigator.clipboard.writeText){
-    await navigator.clipboard.writeText(backup);
-    toast('Прогресс скопирован в буфер (JSON)','check');
-    return;
-   }
-  }catch(e){}
- }
- try{
-  if(location.protocol!=='file:'){
-   const res=await fetch('./index.html',{cache:'no-store'});
-   if(res.ok){
-    const txt=await res.text();
-    if(txt&&txt.includes('SKILLUP')){
-     triggerBlob(new Blob([txt],{type:'text/html;charset=utf-8'}),'skillup.html');
-     toast('Скачан файл skillup.html','check');
-     return;
-    }
-   }
-  }
- }catch(e){}
- triggerBlob(new Blob(['<!doctype html>\n'+document.documentElement.outerHTML],{type:'text/html;charset=utf-8'}),'skillup.html');
- toast('Скачан файл skillup.html','check');
-};
-
 /* ===== Onboarding tour + SC info + carousel hint ===== */
 const ONB_STEPS=[
  {ic:'spark',t:'Добро пожаловать в SKILLUP',p:'Найди профессию, прокачай навыки и сразись на арене. Покажем главное за минуту.',tab:0,li:[['target','Тест подскажет подходящие профессии'],['book','Короткие уроки дают XP и награды'],['arena','Дуэли и турниры — соревнуйся по ELO']]},
