@@ -852,6 +852,7 @@ todayQuestions:0,todayDuels:0,todaySims:0,qClaimed:{},leagueProg:{},simsDone:{},
 bio:'Начинаю путь с нуля по уровням ELO — от стартовых заданий к турнирам.',
 activeCourse:'it',course:{it:{xp:0,done:{}}},mistakes:{},
 custom:{avatar:null,banner:null},test:null,shopCat:'banner',customTitle:'',
+friends:[],
 ent:{monthKey:'',attempts:0,history:[],lastBySub:{},pred:null,pair:'physmath'}};
 
 const MEM_LS={};
@@ -866,6 +867,7 @@ try{
   S.eq={...{title:'Новичок',banner:'crimson',frame:'none',font:'exo',themeMode:'solid',themeColor:'#E01E2B',themeC2:'#7B0A12'},...(sv.eq||{})};
   ['pro','tried','own','les','joined','got','mistakes','custom','qClaimed','leagueProg','simsDone','seenQ','ac','achSeen','roadMap','ent'].forEach(k=>{if(!sv[k]||typeof sv[k]!=='object'){S[k]=(k==='ent'?{monthKey:'',attempts:0,history:[],lastBySub:{},pred:null}:{})}}); if(!S.ent||typeof S.ent!=='object')S.ent={monthKey:'',attempts:0,history:[],lastBySub:{},pred:null}; if(!Array.isArray(S.ent.history))S.ent.history=[]; if(!S.ent.lastBySub)S.ent.lastBySub={};
   if(!Array.isArray(sv.tours))S.tours=[];
+  if(!Array.isArray(sv.friends))S.friends=[];
   if(!S.duelField)S.duelField='all';
   if(!S.duelMode)S.duelMode='starter';
   if(!sv.course||typeof sv.course!=='object')S.course={};
@@ -1220,7 +1222,26 @@ function bannerBg(id){
  const x=catById(id);return x&&x.bg?x.bg:themeBannerStyle();
 }
 function avatarImg(){return S.custom&&S.custom.avatar?`<img src="${S.custom.avatar}" alt="Аватар">`:ic('user',22)}
-
+function nameHue(n){let h=0;const s=String(n||'?');for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h%360}
+function playerAvHTML(p,sz){
+  const n=(p&&p.n)||'?';
+  if(p&&p.av&&String(p.av).startsWith('data:'))return `<img src="${p.av}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block">`;
+  const letter=esc((n[0]||'?').toUpperCase());
+  return `<span style="font-size:${sz?Math.round(sz*0.42):13}px;font-weight:800;line-height:1">${letter}</span>`;
+}
+function playerAvStyle(p){
+  if(p&&p.av&&String(p.av).startsWith('data:'))return '';
+  return `background:hsl(${nameHue(p&&p.n)},62%,42%);color:#fff`;
+}
+function myNetAvatar(){
+  // tiny avatar for P2P: only send if reasonably small
+  try{
+    const a=S.custom&&S.custom.avatar;
+    if(a&&typeof a==='string'&&a.length<45000)return a;
+  }catch(e){}
+  return null;
+}
+function ensureFriends(){if(!Array.isArray(S.friends))S.friends=[]}
 
 const courseById=id=>COURSES.find(c=>c.id===id)||COURSES[0];
 function cState(id){
@@ -1322,7 +1343,7 @@ function checkAch(silent){ach().forEach(a=>{if(a.c>=a.m&&!S.got[a.id]){S.got[a.i
 function afterChange(){checkAch();hdr();sync();save()}
 
 function hdr(){
- $('#hd').innerHTML=`<button class="av ${frameCls(S.eq.frame)}" data-act="tab" data-arg="6" aria-label="Профиль">${avatarImg()}<i class="dot"></i></button><div class="who"><b>${esc(S.name)}</b><small>${arena().n}</small></div><button class="btn g sm chip" data-act="shop">${ic('coin',18)}${B('sc')}</button><button class="btn rd" data-act="ai" aria-label="ИИ-помощник">${ic('spark',20)}</button>`}
+ $('#hd').innerHTML=`<button class="av ${frameCls(S.eq.frame)}" data-act="tab" data-arg="6" aria-label="Профиль">${avatarImg()}<i class="dot"></i></button><div class="who"><b>${esc(S.name)}</b><small>${arena().n}</small></div><button class="btn g sm chip" data-act="shop">${ic('coin',18)}${B('sc')}</button><button class="btn g rd" data-act="friendsOpen" aria-label="Друзья">${ic('users',18)}</button><button class="btn g rd" data-act="settings" aria-label="Настройки" style="color:var(--k)">${ic('tool',20)}</button>`}
 
 const ROAD_QUESTS={
  'IT-разработчик':[
@@ -1499,6 +1520,12 @@ ${questsHTML()}
 <div class="card r tap test" data-act="test"><div class="ic">${ic('brain',26)}</div><div><h3>AI Career Test</h3><small>24 глубоких вопроса · 10 направлений · 5 профессий</small></div>${ic('chev',20)}</div>
 ${entCardHTML()}
 <div class="stats"><div class="st"><small>ELO</small><b>${B('elo')}</b></div><div class="st"><small>XP</small><b>${B('xp')}</b></div><div class="st"><small>Короны</small><b>${B('crowns')}</b></div></div>
+${(()=>{ensureFriends();
+ if(!S.friends.length)return`<div class="card tap ls" data-act="friendsOpen"><div class="ci">${ic('users',22)}</div><div><b>Друзья</b><br><small>Добавь друзей и приглашай в турниры</small></div>${ic('chev',20)}</div>`;
+ return`<div class="card"><div class="rh"><small class="lab">Друзья</small><button class="btn g sm" data-act="friendsOpen">Все · ${S.friends.length}</button></div>
+ ${S.friends.slice(0,5).map(f=>`<div class="lr" style="margin-top:6px"><div class="a" style="${playerAvStyle({n:f.n})}">${playerAvHTML({n:f.n})}</div><div class="m">${esc(f.n)}</div></div>`).join('')}
+ </div>`;
+})()}
 <div class="card" id="road">${roadHTML()}</div>`}
 function pCareers(){
  const solvedTotal=Object.keys(S.simsDone||{}).length;
@@ -1579,6 +1606,10 @@ function pArena(){
 <div class="card" style="margin-bottom:10px"><small class="lab">Войти в турнир по коду</small>
 <div class="f" style="margin:0"><input id="tjcode" maxlength="6" placeholder="КОД" style="text-transform:uppercase;letter-spacing:3px;font-weight:800;text-align:center"></div>
 <button class="btn full" style="margin-top:10px" data-act="tourJoinNet">Подключиться</button></div>
+${(()=>{ensureFriends();if(!S.friends.length)return`<button class="btn g full" style="margin-bottom:10px" data-act="friendsOpen">${ic('users',16)}Друзья · добавить</button>`;
+return`<div class="card" style="margin-bottom:10px"><div class="sec" style="margin:0 0 6px"><h3 style="font-size:15px">Друзья</h3><button class="btn sm g" data-act="friendsOpen">Все</button></div>
+${S.friends.slice(0,4).map((f,i)=>`<div class="lr" style="margin-top:4px"><div class="a" style="${playerAvStyle({n:f.n})}">${playerAvHTML({n:f.n})}</div><div class="m">${esc(f.n)}</div></div>`).join('')}
+</div>`})()}
 <div class="sec"><h3>Турниры по лигам ELO</h3><small>${TOUR_LEAGUES.length} лиг</small></div>
 ${(S.tours||[]).map((t,i)=>{
  const tm=DUEL_MODES.find(x=>x[0]===(t.tier||'starter'))||DUEL_MODES[0];
@@ -1598,7 +1629,7 @@ function pProfile(){
  const tst=S.test&&PROF[S.test.top[0].k];
  return`
 <div class="pb" style="background:${bannerBg(S.eq.banner)}"></div>
-<div class="pr"><div class="pa ${frameCls(S.eq.frame)}">${S.custom&&S.custom.avatar?`<img src="${S.custom.avatar}" alt="Аватар">`:ic('user',34)}<i class="dot"></i></div><div class="pbt"><button class="btn sm k" data-act="edit">${ic('pen',15)}Изменить</button><button class="btn sm g" data-act="shop">${ic('bag',15)}Магазин</button><button class="btn sm g" data-act="settings">${ic('tool',15)}Настройки</button></div></div>
+<div class="pr"><div class="pa ${frameCls(S.eq.frame)}">${S.custom&&S.custom.avatar?`<img src="${S.custom.avatar}" alt="Аватар">`:ic('user',34)}<i class="dot"></i></div><div class="pbt"><button class="btn sm k" data-act="edit">${ic('pen',15)}Изменить</button></div></div>
 <div><h2 class="pnm" style="font-family:${fontCss(S.eq.font)}">${esc(S.name)}</h2><div class="pt">@${esc(S.name.toLowerCase())}<span class="tag ${tn&&tn.rare==='legend'?'gold':''}">${esc(S.eq.title)}</span></div><div class="bds">${un.slice(0,6).map((a,i)=>`<i style="animation-delay:${i*60}ms" title="${a.n}">${ic(a.ic,15)}</i>`).join('')}</div></div>
 <div class="pstat"><div><b>${B('xp')}</b><small>XP всего</small></div><div><b>${B('crowns')}</b><small>короны</small></div><div><b>${lvl}</b><small>уровень</small></div></div>
 ${shopCardHTML()}
@@ -3306,6 +3337,7 @@ function loadPeerJS(){
  });
 }
 function netKill(){
+ try{if(NET&&NET.finTimer)clearTimeout(NET.finTimer)}catch(e){}
  try{Object.values(NET_CONNS||{}).forEach(c=>{try{c.close()}catch(e){}})}catch(e){}
  try{if(NET_CONN)NET_CONN.close()}catch(e){}
  try{if(NET_PEER)NET_PEER.destroy()}catch(e){}
@@ -3357,10 +3389,11 @@ async function duelHost(){
    NET_CONN=conn;
    conn.on('open',()=>{
     const qs=buildArenaMatch({domain:cr[0],tier:dm,targetElo:S.elo,count:5});
-    const payload={type:'duel_start',host:{n:S.name,e:S.elo},qs,cr,dm,title:'Дуэль · '+cr[1]+' ('+dmMeta[1]+')'};
+    const payload={type:'duel_start',host:{n:S.name,e:S.elo,av:myNetAvatar()},qs,cr,dm,title:'Дуэль · '+cr[1]+' ('+dmMeta[1]+')'};
     NET.qs=qs;NET.my=0;NET.opp=null;NET.oppScore=null;
     netSend(conn,payload);
-    setSheet(`<div class="vsr"><div class="pl l"><div class="av">${esc((S.name||'S')[0])}</div><b>${esc(S.name)}</b><small>ELO ${S.elo}</small></div><div class="vsb">VS</div><div class="pl r"><div class="av" style="background:var(--r)">?</div><b>Соперник</b><small>подключён</small></div></div><p class="mm" style="color:var(--g3)">Старт через мгновение…</p>`);
+    const meP={n:S.name,av:myNetAvatar()};
+    setSheet(`<div class="vsr"><div class="pl l"><div class="av" style="${playerAvStyle(meP)}">${playerAvHTML(meP,68)}</div><b>${esc(S.name)}</b><small>ELO ${S.elo}</small></div><div class="vsb">VS</div><div class="pl r"><div class="av" style="background:var(--r)">?</div><b>Соперник</b><small>подключён</small></div></div><p class="mm" style="color:var(--g3)">Старт через мгновение…</p>`);
     later(()=>startNetDuelQuiz(payload),600);
    });
    conn.on('data',d=>onNetMsg(d,conn));
@@ -3416,7 +3449,9 @@ function onNetMsg(d,conn){
  }
  if(d.type==='duel_start'&&NET&&NET.role==='guest'){
   NET.payload=d;NET.oppScore=null;NET.my=null;
-  setSheet(`<div class="vsr"><div class="pl l"><div class="av">${esc((S.name||'S')[0])}</div><b>${esc(S.name)}</b><small>ELO ${S.elo}</small></div><div class="vsb">VS</div><div class="pl r"><div class="av" style="background:var(--r)">${esc(((d.host&&d.host.n)||'H')[0])}</div><b>${esc((d.host&&d.host.n)||'Хост')}</b><small>ELO ${(d.host&&d.host.e)||'—'}</small></div></div>`);
+  const meP={n:S.name,av:myNetAvatar()};
+  const hp={n:(d.host&&d.host.n)||'Хост',av:d.host&&d.host.av};
+  setSheet(`<div class="vsr"><div class="pl l"><div class="av" style="${playerAvStyle(meP)}">${playerAvHTML(meP,68)}</div><b>${esc(S.name)}</b><small>ELO ${S.elo}</small></div><div class="vsb">VS</div><div class="pl r"><div class="av" style="${playerAvStyle(hp)||'background:var(--r)'}">${playerAvHTML(hp,68)}</div><b>${esc(hp.n)}</b><small>ELO ${(d.host&&d.host.e)||'—'}</small></div></div>`);
   later(()=>startNetDuelQuiz(d),500);
  }
  if(d.type==='duel_score'){
@@ -3429,37 +3464,60 @@ function onNetMsg(d,conn){
   }
  }
  if(d.type==='tour_lobby'){
+  if(NET)NET.players=d.players||NET.players;
   renderTourLobby(d);
  }
  if(d.type==='tour_start'){
+  if(NET)NET.roundDone=false;
   runTourNetRound(d);
  }
  if(d.type==='tour_score'&&NET&&NET.role==='host'){
   NET.scores=NET.scores||{};
-  NET.scores[d.n||('p'+Date.now())]=d.score;
-  updateTourLobbyScores();
+  const key=d.n||('p'+Date.now());
+  NET.scores[key]=d.score;
+  // keep player list in sync for display
+  if(!(NET.players||[]).some(p=>p.n===key)){
+   NET.players=NET.players||[];
+   NET.players.push({n:key,e:d.e||750});
+  }
+  maybeFinalizeTour();
  }
  if(d.type==='tour_results'){
   showTourNetResults(d);
  }
 }
 /* ===== Online tournament by room code ===== */
+function tourLobbyFriendsHTML(code){
+ ensureFriends();
+ if(!S.friends.length)return`<div class="card" style="margin-top:10px"><small class="lab">Друзья</small><p style="color:var(--g3);font-size:13px;line-height:1.4;margin:4px 0 8px">Добавь друзей в профиле или ниже — потом сможешь сразу слать им код турнира.</p>
+ <div class="cin"><input id="fadd" maxlength="18" placeholder="Ник друга"><button class="btn sm k" data-act="friendAdd" aria-label="Добавить">${ic('users',16)}</button></div></div>`;
+ return`<div class="card" style="margin-top:10px"><small class="lab">Пригласить друзей</small>
+ ${S.friends.slice(0,12).map((f,i)=>`<div class="lr" style="margin-top:6px"><div class="a" style="${playerAvStyle({n:f.n})}">${playerAvHTML({n:f.n})}</div><div class="m">${esc(f.n)}</div><button class="btn sm g" data-act="friendInvite" data-arg="${i}|${esc(code)}">Пригласить</button></div>`).join('')}
+ <div class="cin" style="margin-top:8px"><input id="fadd" maxlength="18" placeholder="Ник друга"><button class="btn sm k" data-act="friendAdd" aria-label="Добавить">${ic('users',16)}</button></div></div>`;
+}
+function tourHostLobbyHTML(t,code,players){
+ const list=(players||[]).map((p,i)=>`<div class="lr ${p.host?'me':''}"><span class="k">${i+1}</span><div class="a" style="${playerAvStyle(p)}">${playerAvHTML(p)}</div><div class="m">${esc(p.n)}${p.host?' · хост':''}</div><span class="v">${p.e||''}</span></div>`).join('');
+ return`<div class="qh"><b>${esc(t.n)}</b><button class="btn g rd sm" data-act="netclose">${ic('x',16)}</button></div>
+ <div class="big2" style="letter-spacing:4px;margin:8px 0">${esc(code)}</div>
+ <p style="color:var(--g3);margin-bottom:10px">Онлайн-лобби. Друзья вводят этот код.</p>
+ <div id="tlobby"><small>Игроки · ${(players||[]).length}</small>${list}</div>
+ <button class="btn full big" style="margin-top:14px" data-act="tourNetStart" data-arg="${t._idx!=null?t._idx:0}">Старт раунда</button>
+ <button class="btn g full" style="margin-top:8px" data-act="netShareCode" data-arg="${esc(code)}">Поделиться кодом</button>
+ ${tourLobbyFriendsHTML(code)}`;
+}
 async function tourHostNet(idx){
  const t=S.tours[idx];if(!t)return;
  const code=(t.code||netCode()).toUpperCase();
- t.code=code;save();
- openSheet(`<div class="qh"><b>${esc(t.n)}</b><button class="btn g rd sm" data-act="netclose">${ic('x',16)}</button></div>
- <div class="big2" style="letter-spacing:4px;margin:8px 0">${esc(code)}</div>
- <p style="color:var(--g3);margin-bottom:10px">Онлайн-лобби. Друзья вводят этот код.</p>
- <div id="tlobby"><small>Игроки</small><div class="lr me"><span class="k">1</span><div class="a">${esc((S.name||'S')[0])}</div><div class="m">${esc(S.name)} · хост</div></div></div>
- <button class="btn full big" style="margin-top:14px" data-act="tourNetStart" data-arg="${idx}">Старт раунда</button>
- <button class="btn g full" style="margin-top:8px" data-act="netShareCode" data-arg="${esc(code)}">Поделиться кодом</button>`);
+ t.code=code;t._idx=idx;save();
+ const hostPlayer={n:S.name,e:S.elo,host:true,id:'host',av:myNetAvatar()};
+ openSheet(tourHostLobbyHTML(t,code,[hostPlayer]));
  try{
   await loadPeerJS();
   netKill();
-  NET={role:'host',mode:'tour',code,idx,players:[{n:S.name,e:S.elo,host:true}],scores:{}};
+  NET={role:'host',mode:'tour',code,idx,players:[hostPlayer],scores:{},roundDone:false,finTimer:0};
   NET_PEER=new Peer(netPeerId(code),{debug:0});
-  NET_PEER.on('error',e=>toast('Сеть: '+((e&&e.type)||'ошибка'),'x'));
+  NET_PEER.on('error',e=>{toast('Сеть: '+((e&&e.type)||'ошибка'),'x')});
+  NET_PEER.on('open',()=>toast('Комната '+code+' открыта','check'));
   NET_PEER.on('connection',conn=>{
    const id=conn.peer;
    NET_CONNS[id]=conn;
@@ -3468,24 +3526,51 @@ async function tourHostNet(idx){
    });
    conn.on('data',d=>{
     if(d&&d.type==='hello'){
-     NET.players.push({n:d.n||'Игрок',e:d.e||750,id});
+     // dedupe by peer id or name
+     NET.players=NET.players.filter(p=>p.id!==id&&!(p.n===d.n&&!p.host));
+     NET.players.push({n:(d.n||'Игрок').slice(0,16),e:d.e||750,id,av:d.av||null});
+     // remember as friend for later invites
+     ensureFriends();
+     if(d.n&&!S.friends.some(f=>f.n===d.n)&&d.n!==S.name){
+      S.friends.unshift({n:d.n,at:Date.now()});
+      if(S.friends.length>40)S.friends=S.friends.slice(0,40);
+      save();
+     }
      netBroadcast({type:'tour_lobby',n:t.n,code,players:NET.players,host:S.name});
-     renderTourLobby({n:t.n,code,players:NET.players,host:S.name});
+     renderTourLobby({n:t.n,code,players:NET.players,host:S.name,idx});
     }
     onNetMsg(d,conn);
    });
-   conn.on('close',()=>{delete NET_CONNS[id];NET.players=NET.players.filter(p=>p.id!==id);netBroadcast({type:'tour_lobby',n:t.n,code,players:NET.players,host:S.name});renderTourLobby({n:t.n,code,players:NET.players,host:S.name})});
+   conn.on('close',()=>{
+    delete NET_CONNS[id];
+    if(!NET||NET.role!=='host')return;
+    NET.players=NET.players.filter(p=>p.id!==id);
+    netBroadcast({type:'tour_lobby',n:t.n,code,players:NET.players,host:S.name});
+    renderTourLobby({n:t.n,code,players:NET.players,host:S.name,idx});
+   });
   });
  }catch(e){toast('Нет сети','x')}
 }
 function renderTourLobby(d){
- const list=(d.players||[]).map((p,i)=>`<div class="lr ${p.host?'me':''}"><span class="k">${i+1}</span><div class="a">${esc((p.n||'?')[0])}</div><div class="m">${esc(p.n)}${p.host?' · хост':''}</div><span class="v">${p.e||''}</span></div>`).join('');
+ const list=(d.players||[]).map((p,i)=>`<div class="lr ${p.host?'me':''}"><span class="k">${i+1}</span><div class="a" style="${playerAvStyle(p)}">${playerAvHTML(p)}</div><div class="m">${esc(p.n)}${p.host?' · хост':''}</div><span class="v">${p.e||''}</span></div>`).join('');
  const box=$('#tlobby');
- if(box)box.innerHTML=`<small>Игроки · ${(d.players||[]).length}</small>${list}`;
- else openSheet(`<div class="qh"><b>${esc(d.n||'Турнир')}</b><button class="btn g rd sm" data-act="netclose">${ic('x',16)}</button></div>
+ if(box){
+  box.innerHTML=`<small>Игроки · ${(d.players||[]).length}</small>${list}`;
+  // keep friends block if host
+  if(NET&&NET.role==='host'){
+   const friendsBox=box.parentElement&&box.parentElement.querySelector('.card');
+   // sheet already has friends; no rewrite needed
+  }
+ }else{
+  const idx=(NET&&NET.idx!=null)?NET.idx:(d.idx!=null?d.idx:0);
+  openSheet(`<div class="qh"><b>${esc(d.n||'Турнир')}</b><button class="btn g rd sm" data-act="netclose">${ic('x',16)}</button></div>
  <div class="big2" style="letter-spacing:4px">${esc(d.code||'')}</div>
- <div id="tlobby"><small>Игроки</small>${list}</div>
- <p style="color:var(--g3);margin-top:12px">Жди старта от хоста…</p>`);
+ <div id="tlobby"><small>Игроки · ${(d.players||[]).length}</small>${list}</div>
+ <p style="color:var(--g3);margin-top:12px">Жди старта от хоста…</p>
+ ${NET&&NET.role==='host'?`<button class="btn full big" style="margin-top:14px" data-act="tourNetStart" data-arg="${idx}">Старт раунда</button>
+ <button class="btn g full" style="margin-top:8px" data-act="netShareCode" data-arg="${esc(d.code||'')}">Поделиться кодом</button>
+ ${tourLobbyFriendsHTML(d.code||'')}`:''}`);
+ }
 }
 async function tourJoinNet(){
  const code=(($('#tjcode')&&$('#tjcode').value)||($('#dcode')&&$('#dcode').value)||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
@@ -3500,18 +3585,22 @@ async function tourJoinNet(){
   NET_PEER.on('open',()=>{
    const conn=NET_PEER.connect(netPeerId(code),{reliable:true});
    NET_CONN=conn;
-   conn.on('open',()=>netSend(conn,{type:'hello',n:S.name,e:S.elo}));
+   conn.on('open',()=>netSend(conn,{type:'hello',n:S.name,e:S.elo,av:myNetAvatar()}));
    conn.on('data',d=>onNetMsg(d,conn));
+   conn.on('close',()=>toast('Связь с хостом оборвалась','x'));
   });
  }catch(e){toast('Нет сети','x')}
 }
 function tourNetStart(idx){
  if(!NET||NET.role!=='host'){toast('Только хост запускает','x');return}
  const t=S.tours[idx]||S.tours[NET.idx];if(!t)return;
- const cr=CR.find(x=>x[0]===t.f)||['all','Микс',null,'all'];
+ if((NET.players||[]).length<1){toast('Нет игроков','x');return}
  const qs=buildArenaMatch({domain:t.f==='all'?'all':t.f,tier:t.tier||'starter',targetElo:S.elo,count:5});
  const payload={type:'tour_start',n:t.n,qs,title:'Турнир · '+t.n};
- NET.scores={};NET.scores[S.name]=null;NET.qs=qs;
+ NET.scores={};NET.roundDone=false;
+ (NET.players||[]).forEach(p=>{NET.scores[p.n]=null});
+ NET.qs=qs;
+ if(NET.finTimer){clearTimeout(NET.finTimer);NET.finTimer=0}
  netBroadcast(payload);
  runTourNetRound(payload);
 }
@@ -3520,21 +3609,39 @@ function runTourNetRound(d){
   if(NET&&NET.role==='host'){
    NET.scores=NET.scores||{};NET.scores[S.name]=m;
    updateTourLobbyScores();
-   // wait a bit for others then finalize
-   later(()=>finalizeTourHost(),4000);
+   maybeFinalizeTour();
+   // safety timeout if someone disconnects mid-round
+   if(NET.finTimer)clearTimeout(NET.finTimer);
+   NET.finTimer=setTimeout(()=>finalizeTourHost(),14000);
   }else if(NET&&NET.role==='guest'){
    netSend(NET_CONN,{type:'tour_score',score:m,n:S.name,e:S.elo});
    setSheet(`<div class="mm"><h3>Счёт отправлен: ${m}</h3><p style="color:var(--g3)">Ждём итоги от хоста…</p></div>`);
   }
  }});
 }
+function allTourScoresIn(){
+ if(!NET||!NET.scores)return false;
+ return Object.keys(NET.scores).every(k=>NET.scores[k]!=null);
+}
+function maybeFinalizeTour(){
+ if(!NET||NET.role!=='host'||NET.roundDone)return;
+ if(allTourScoresIn())finalizeTourHost();
+ else updateTourLobbyScores();
+}
 function updateTourLobbyScores(){
  if(!NET||!NET.scores)return;
- const rows=Object.keys(NET.scores).map(n=>`<div class="lr"><div class="m">${esc(n)}</div><span class="v">${NET.scores[n]==null?'…':NET.scores[n]}</span></div>`).join('');
- setSheet(`<div class="qh"><b>Счёт раунда</b><button class="btn g rd sm" data-act="netclose">${ic('x',16)}</button></div>${rows}<p style="color:var(--g3);margin-top:10px">Собираем ответы…</p>`);
+ const order=(NET.players||[]).map(p=>p.n);
+ const keys=[...new Set([...order,...Object.keys(NET.scores)])];
+ const rows=keys.map(n=>{
+  const p=(NET.players||[]).find(x=>x.n===n)||{n};
+  return`<div class="lr ${n===S.name?'me':''}"><div class="a" style="${playerAvStyle(p)}">${playerAvHTML(p)}</div><div class="m">${esc(n)}</div><span class="v">${NET.scores[n]==null?'…':NET.scores[n]}</span></div>`;
+ }).join('');
+ setSheet(`<div class="qh"><b>Счёт раунда</b><button class="btn g rd sm" data-act="netclose">${ic('x',16)}</button></div>${rows}<p style="color:var(--g3);margin-top:10px">${allTourScoresIn()?'Все ответы получены':'Собираем ответы…'}</p>`);
 }
 function finalizeTourHost(){
- if(!NET||NET.role!=='host')return;
+ if(!NET||NET.role!=='host'||NET.roundDone)return;
+ NET.roundDone=true;
+ if(NET.finTimer){clearTimeout(NET.finTimer);NET.finTimer=0}
  const scores=NET.scores||{};
  const board=Object.keys(scores).map(n=>({n,s:scores[n]==null?0:scores[n]})).sort((a,b)=>b.s-a.s);
  const payload={type:'tour_results',board};
@@ -3546,7 +3653,10 @@ function finalizeTourHost(){
 }
 function showTourNetResults(d){
  const board=d.board||[];
- const rows=board.map((x,i)=>`<div class="lr ${x.n===S.name?'me':''}"><span class="k">${i+1}</span><div class="m">${esc(x.n)}</div><span class="v">${x.s}</span></div>`).join('');
+ const rows=board.map((x,i)=>{
+  const p=(NET&&NET.players||[]).find(z=>z.n===x.n)||{n:x.n};
+  return`<div class="lr ${x.n===S.name?'me':''}"><span class="k">${i+1}</span><div class="a" style="${playerAvStyle(p)}">${playerAvHTML(p)}</div><div class="m">${esc(x.n)}</div><span class="v">${x.s}</span></div>`;
+ }).join('');
  setSheet(`<div class="qh"><b>Итоги раунда</b><button class="btn g rd sm" data-act="netclose">${ic('x',16)}</button></div>${rows}
  <div class="row2" style="margin-top:14px"><button class="btn k" data-act="netclose">Закрыть</button>${NET&&NET.role==='host'?`<button class="btn" data-act="tourNetStart" data-arg="${NET.idx||0}">Ещё раунд</button>`:''}</div>`);
  if(board[0]&&board[0].n===S.name)later(()=>confetti($('.qh')),200);
@@ -3846,8 +3956,8 @@ function freshState(){const pro={Programming:750,Medicine:750,Education:750,Law:
  duelField:'all',duelMode:'starter',
  xp:0,dxp:0,goal:30,day:dayKey(),lastDay:'',goalDay:'',freezes:1,frozenDay:'',
  todayQuestions:0,todayDuels:0,todaySims:0,qClaimed:{},leagueProg:{},simsDone:{},seenQ:{},roadMap:{},
- bio:'',activeCourse:'it',course:{},mistakes:{},custom:{avatar:null,banner:null},test:null,shopCat:'banner',customTitle:'',tours:[],ac:{},achSeen:{}}}
-function applyState(d){const base=freshState();Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,base,d||{});S.pro={...base.pro,...(d&&d.pro||{})};S.eq={...base.eq,...(S.eq||{})};['tried','own','les','joined','got','mistakes','custom','qClaimed','leagueProg','simsDone','seenQ','ac','achSeen','roadMap'].forEach(k=>{if(!S[k]||typeof S[k]!=='object')S[k]={}});if(!Array.isArray(S.tours))S.tours=[];if(!S.duelField)S.duelField='all';if(!S.duelMode)S.duelMode='starter';if(!S.custom)S.custom={avatar:null,banner:null};if(typeof S.freezes!=='number'||S.freezes<0)S.freezes=1;if(typeof S.frozenDay!=='string')S.frozenDay='';checkDay()}
+ bio:'',activeCourse:'it',course:{},mistakes:{},custom:{avatar:null,banner:null},test:null,shopCat:'banner',customTitle:'',tours:[],friends:[],ac:{},achSeen:{}}}
+function applyState(d){const base=freshState();Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,base,d||{});S.pro={...base.pro,...(d&&d.pro||{})};S.eq={...base.eq,...(S.eq||{})};['tried','own','les','joined','got','mistakes','custom','qClaimed','leagueProg','simsDone','seenQ','ac','achSeen','roadMap'].forEach(k=>{if(!S[k]||typeof S[k]!=='object')S[k]={}});if(!Array.isArray(S.tours))S.tours=[];if(!Array.isArray(S.friends))S.friends=[];if(!S.duelField)S.duelField='all';if(!S.duelMode)S.duelMode='starter';if(!S.custom)S.custom={avatar:null,banner:null};if(typeof S.freezes!=='number'||S.freezes<0)S.freezes=1;if(typeof S.frozenDay!=='string')S.frozenDay='';checkDay()}
 let cur=null;
 const AK='skillup.accounts';
 const accs=()=>{try{return JSON.parse(lsGet(AK)||'{}')}catch(e){return{}}};
@@ -4019,6 +4129,51 @@ H.tourPlay=function(el,a){
  const idx=+a,t=S.tours[idx];if(!t)return;
  // online lobby by room code
  tourHostNet(idx);
+};
+function friendsHTML(){
+ ensureFriends();
+ return`<div class="qh"><b>Друзья</b><button class="btn g rd sm" data-act="close">${ic('x',16)}</button></div>
+ <p style="color:var(--g3);line-height:1.45;margin-bottom:10px">Список хранится на этом устройстве. В лобби турнира можно сразу отправить другу код приглашения.</p>
+ <div class="cin"><input id="fadd" maxlength="18" placeholder="Ник друга"><button class="btn sm k" data-act="friendAdd">${ic('users',16)}</button></div>
+ ${S.friends.length?S.friends.map((f,i)=>`<div class="lr" style="margin-top:8px"><div class="a" style="${playerAvStyle({n:f.n})}">${playerAvHTML({n:f.n})}</div><div class="m">${esc(f.n)}</div><button class="btn sm g" data-act="friendRemove" data-arg="${i}">${ic('x',14)}</button></div>`).join(''):`<p style="color:var(--g3);margin-top:14px;text-align:center">Пока пусто — добавь ник друга</p>`}`;
+}
+H.friendsOpen=function(){openSheet(friendsHTML())};
+H.friendAdd=function(){
+ ensureFriends();
+ const i=$('#fadd');const n=(i&&i.value||'').trim().slice(0,16);
+ if(!n||n.length<2){toast('Введи ник (от 2 символов)','users');return}
+ if(n===S.name){toast('Это ты сам','users');return}
+ if(S.friends.some(f=>f.n===n)){toast('Уже в друзьях','users');return}
+ S.friends.unshift({n,at:Date.now()});
+ if(S.friends.length>40)S.friends=S.friends.slice(0,40);
+ save();
+ if(i)i.value='';
+ if($('#sh').classList.contains('show')){
+  // refresh either friends sheet or host lobby friends block
+  if($('.qh b')&&$('.qh b').textContent==='Друзья')setSheet(friendsHTML());
+  else if(NET&&NET.role==='host'&&NET.code){
+   const t=S.tours[NET.idx];if(t){t._idx=NET.idx;setSheet(tourHostLobbyHTML(t,NET.code,NET.players))}
+  }
+ }
+ toast(n+' в друзьях','users');
+};
+H.friendRemove=function(el,a){
+ ensureFriends();
+ const i=+a;if(isNaN(i)||!S.friends[i])return;
+ const n=S.friends[i].n;S.friends.splice(i,1);save();
+ if($('#sh').classList.contains('show'))setSheet(friendsHTML());
+ toast(n+' удалён','users');
+};
+H.friendInvite=function(el,a){
+ ensureFriends();
+ const [fi,code]=(String(a||'').split('|'));
+ const f=S.friends[+fi];
+ if(!f)return;
+ const room=code||(NET&&NET.code)||'';
+ const text=`${f.n}, заходи в турнир SKILLUP! Код комнаты: ${room}`;
+ if(navigator.share){navigator.share({text}).catch(()=>{if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>toast('Приглашение скопировано','check')).catch(()=>copyTextFallback(text));else copyTextFallback(text)});}
+ else if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(()=>toast('Приглашение для '+f.n+' скопировано','check')).catch(()=>copyTextFallback(text));}
+ else copyTextFallback(text);
 };
 
 
