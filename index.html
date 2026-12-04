@@ -2221,6 +2221,37 @@ html[data-lg=en] #auth::before{content:"Learn.\A Compete.\A Grow."!important}
 @media (min-width:900px){#pg .page>.topsq{grid-column:1/-1}.topsq>.card{min-height:230px}}
 
 #main.inprofile .kbg{display:none}
+
+/* ===== v10: проигрыватель на фоне ===== */
+.tbg{position:absolute;z-index:-1;pointer-events:none;left:-30px;bottom:96px;width:270px;height:250px;filter:blur(1.6px);opacity:.96}
+.ttw{position:relative;width:270px;height:250px;perspective:760px}
+.tt{position:absolute;left:25px;top:38px;width:220px;height:220px;transform-style:preserve-3d;transform:rotateX(58deg) rotateZ(26deg)}
+.tt .tl{position:absolute;inset:0;border-radius:34px;background:#b9b9c2}
+.tt .l1{transform:translateZ(-4px)}.tt .l2{transform:translateZ(-9px);background:#a9a9b3}.tt .l3{transform:translateZ(-14px);background:#9b9ba6}.tt .l4{transform:translateZ(-19px);background:#8a8a96;box-shadow:0 30px 36px rgba(0,0,0,.35)}
+.tplate{position:absolute;inset:0;border-radius:34px;background:linear-gradient(150deg,#f6f6f8,#d6d6dd);box-shadow:inset 0 2px 0 #fff,inset 0 -6px 14px rgba(0,0,0,.08);transform:translateZ(0)}
+.trec{position:absolute;left:36px;top:46px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,#26262b 0 34%,#17171a 35%),repeating-radial-gradient(circle,rgba(255,255,255,.07) 0 1px,transparent 1px 4px);background-blend-mode:normal;box-shadow:0 3px 8px rgba(0,0,0,.4);animation:trs 3.2s linear infinite}
+.trec::after{content:'';position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(255,255,255,.16),transparent 18%,transparent 50%,rgba(255,255,255,.12) 68%,transparent 86%)}
+.tlab{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff5a64,#e01e2b 60%,#b3121e);display:flex;align-items:center;justify-content:center;z-index:1}
+.thole{width:9px;height:9px;border-radius:50%;background:#e9e9ee;box-shadow:inset 0 1px 2px rgba(0,0,0,.4)}
+@keyframes trs{to{transform:rotate(360deg)}}
+.tarm{position:absolute;left:30px;top:26px;width:0;height:0;transform:rotate(-38deg);transform-origin:0 0;animation:tsw 5s ease-in-out infinite}
+.tpiv{position:absolute;left:-17px;top:-17px;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#c8c8cf);box-shadow:0 3px 6px rgba(0,0,0,.3)}
+.tbar{position:absolute;left:-3px;top:0;width:6px;height:128px;border-radius:3px;background:linear-gradient(90deg,#8d8d95,#f2f2f5 50%,#8d8d95);transform-origin:50% 0;box-shadow:0 2px 4px rgba(0,0,0,.3)}
+.thead{position:absolute;left:-8px;top:120px;width:16px;height:26px;border-radius:3px;background:linear-gradient(90deg,#9a9aa3,#ececf0);box-shadow:0 2px 4px rgba(0,0,0,.35)}
+@keyframes tsw{0%,100%{transform:rotate(-38deg)}50%{transform:rotate(-34deg)}}
+.tkn{position:absolute;bottom:18px;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#58585f,#1e1e22);box-shadow:0 3px 5px rgba(0,0,0,.4)}
+.tkn.k1{right:68px}.tkn.k2{right:40px}.tkn.k3{right:14px;width:16px;height:16px;background:radial-gradient(circle at 35% 30%,#ff7a82,#e01e2b);animation:tled 1.6s ease-in-out infinite}
+@keyframes tled{50%{opacity:.45}}
+.tn{position:absolute;left:150px;top:30px;font-size:22px;color:#e01e2b;opacity:0;animation:tnote 4.5s ease-out infinite;text-shadow:0 0 8px rgba(224,30,43,.45)}
+.tn.n2{left:176px;animation-delay:1.5s;font-size:18px}.tn.n3{left:130px;animation-delay:3s;font-size:16px}
+@keyframes tnote{0%{transform:translate(0,30px) rotate(-8deg);opacity:0}15%{opacity:.9}100%{transform:translate(26px,-90px) rotate(14deg);opacity:0}}
+html[data-theme=dark] .tplate,html[data-theme=amoled] .tplate{background:linear-gradient(150deg,#4a4a54,#26262d);box-shadow:inset 0 2px 0 rgba(255,255,255,.18),inset 0 -6px 14px rgba(0,0,0,.3)}
+html[data-theme=dark] .tt .tl,html[data-theme=amoled] .tt .tl{background:#2e2e35}
+html[data-theme=dark] .tt .l2,html[data-theme=amoled] .tt .l2{background:#27272d}
+html[data-theme=dark] .tt .l3,html[data-theme=amoled] .tt .l3{background:#202026}
+html[data-theme=dark] .tt .l4,html[data-theme=amoled] .tt .l4{background:#18181d}
+@media (prefers-reduced-motion:reduce){.trec,.tarm,.tn,.tkn.k3{animation:none}}
+@media (min-width:900px){.tbg{left:300px;bottom:30px;transform:scale(1.25);transform-origin:0 100%}}
 </style>
 </head>
 <body>
@@ -8795,6 +8826,14 @@ document.addEventListener('click',e=>{
  const chk=()=>{const on=nav.querySelector('.nv.on');m.classList.toggle('inprofile',!!on&&on.dataset.arg==='6')};
  new MutationObserver(chk).observe(nav,{attributes:true,subtree:true,attributeFilter:['class']});
  new MutationObserver(chk).observe(document.getElementById('pg'),{childList:true});chk()})();
+
+/* ---- фон: проигрыватель (слева внизу, отзеркален) ---- */
+(function(){
+ const st=document.getElementById('main');if(!st||document.querySelector('.tbg'))return;
+ const d=document.createElement('div');d.className='tbg';d.setAttribute('aria-hidden','true');
+ d.innerHTML=`<div class="ttw"><div class="tt"><i class="tl l4"></i><i class="tl l3"></i><i class="tl l2"></i><i class="tl l1"></i><div class="tplate"><div class="trec"><i class="tlab"><i class="thole"></i></i></div><div class="tarm"><i class="tpiv"></i><i class="tbar"></i><i class="thead"></i></div><i class="tkn k1"></i><i class="tkn k2"></i><i class="tkn k3"></i></div></div><span class="tn n1">♪</span><span class="tn n2">♫</span><span class="tn n3">♪</span></div>`;
+ st.insertBefore(d,st.firstChild);
+})();
 </script>
 </body>
 </html>
