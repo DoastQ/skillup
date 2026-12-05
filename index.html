@@ -2252,6 +2252,80 @@ html[data-theme=dark] .tt .l3,html[data-theme=amoled] .tt .l3{background:#202026
 html[data-theme=dark] .tt .l4,html[data-theme=amoled] .tt .l4{background:#18181d}
 @media (prefers-reduced-motion:reduce){.trec,.tarm,.tn,.tkn.k3{animation:none}}
 @media (min-width:900px){.tbg{left:300px;bottom:30px;transform:scale(1.25);transform-origin:0 100%}}
+
+/* ===== v12: desktop dashboard ===== */
+.nside{display:none}
+@media (min-width:1000px){
+ :root{--cw:1400px}
+ #pg .page{max-width:none!important;margin:0!important;padding-left:max(36px,calc((100% - var(--cw))/2))!important;padding-right:max(36px,calc((100% - var(--cw))/2))!important;gap:0 22px!important}
+ #pg .page .ttl h1{font-size:44px!important;letter-spacing:-.5px}
+ #pg .page .card{border-radius:26px;transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
+ #pg .page .card.tap:hover,#pg .page .card.go:hover{transform:translateY(-5px);box-shadow:0 22px 50px rgba(224,30,43,.16)}
+ .nav{display:flex;flex-direction:column}
+ .nside{display:block;margin-top:auto;padding:16px 16px 14px;border-radius:20px;background:linear-gradient(160deg,rgba(224,30,43,.9),rgba(120,8,18,.95));color:#fff;box-shadow:0 14px 34px rgba(224,30,43,.35)}
+ .nside small{display:block;font-size:12px;opacity:.8;font-weight:600}
+ .nside b{display:block;font-size:20px;margin:2px 0 10px;letter-spacing:-.3px}
+ .nside span{display:block;margin-top:8px;font-size:12px;font-weight:700;opacity:.9}
+ .nside .dh-bar{height:7px;background:rgba(0,0,0,.3)}
+ /* hero */
+ .dh{grid-column:1/-1;margin:6px 0 18px}
+ .dh-top{display:grid;grid-template-columns:1.25fr 1fr;gap:22px}
+ .dh-main{position:relative;overflow:hidden;border-radius:32px;padding:34px 38px;color:#fff;background:radial-gradient(520px 320px at 85% 0%,rgba(255,255,255,.22),transparent 60%),linear-gradient(135deg,#e01e2b,#8a0715 60%,#3d0309);box-shadow:0 24px 60px rgba(224,30,43,.32)}
+ .dh-main::before{content:"";position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent,rgba(255,255,255,.14),transparent 30%);animation:dhspin 14s linear infinite}
+ .dh-main>*{position:relative}
+ @keyframes dhspin{to{transform:rotate(360deg)}}
+ .dh-main small{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;opacity:.85}
+ .dh-main h2{margin:8px 0 6px;font-size:42px;line-height:1.05;letter-spacing:-1px}
+ .dh-main p{margin:0 0 20px;font-size:16px;opacity:.9}
+ .dh-bar{height:10px;border-radius:9px;background:rgba(0,0,0,.28);overflow:hidden}
+ .dh-bar u{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#ffb3b9,#fff);box-shadow:0 0 18px rgba(255,255,255,.8);animation:dhfill 1.4s cubic-bezier(.2,.8,.2,1) both}
+ @keyframes dhfill{from{width:0!important}}
+ .dh-xp{margin:8px 0 22px;font-size:13px;font-weight:700;opacity:.9}
+ .dh-btns{display:flex;gap:12px;flex-wrap:wrap}
+ .dh-btns button{border:0;cursor:pointer;border-radius:16px;padding:14px 24px;font:800 15px inherit;font-family:inherit;background:rgba(255,255,255,.18);color:#fff;transition:.2s}
+ .dh-btns button:hover{background:rgba(255,255,255,.3);transform:translateY(-2px)}
+ .dh-btns button.p{background:#fff;color:#c4101c;box-shadow:0 10px 26px rgba(0,0,0,.28)}
+ .dh-stats{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+ .dst{border-radius:26px;padding:22px 24px;background:var(--w);border:1px solid var(--g2,rgba(0,0,0,.08));box-shadow:0 12px 34px rgba(0,0,0,.06);display:flex;flex-direction:column;justify-content:center;transition:.25s}
+ .dst:hover{transform:translateY(-5px);box-shadow:0 22px 46px rgba(224,30,43,.18)}
+ .dst i{width:42px;height:42px;border-radius:14px;background:rgba(224,30,43,.12);color:var(--r);display:grid;place-items:center;margin-bottom:12px}
+ .dst b{font-size:34px;line-height:1;letter-spacing:-1px;color:var(--k)}
+ .dst small{margin-top:6px;font-size:13px;font-weight:600;color:var(--g3)}
+ .dh-sec{margin:26px 4px 12px;font-size:20px;font-weight:800;letter-spacing:-.3px;color:var(--k)}
+ .dh-lad{display:flex;align-items:center;padding:22px 26px;border-radius:26px;background:var(--w);border:1px solid var(--g2,rgba(0,0,0,.08));box-shadow:0 12px 34px rgba(0,0,0,.05)}
+ .dl{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:78px;opacity:.55}
+ .dl i{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:800 15px inherit;font-style:normal;background:var(--g1);color:var(--g3);border:2px solid var(--g2,rgba(0,0,0,.1))}
+ .dl b{font-size:12px;color:var(--k);margin-top:6px;white-space:nowrap}.dl small{font-size:11px;color:var(--g3)}
+ .dl.d{opacity:1}.dl.d i{background:var(--r);color:#fff;border-color:var(--r)}
+ .dl.c{opacity:1}.dl.c i{background:var(--r);color:#fff;border-color:var(--r);transform:scale(1.18);animation:dlp 2s ease-in-out infinite}
+ @keyframes dlp{50%{box-shadow:0 0 0 10px rgba(224,30,43,.18)}}
+ .dh-lad u{flex:1;height:3px;min-width:10px;background:var(--g2,rgba(0,0,0,.1));border-radius:3px;margin-bottom:34px}
+ .dh-subs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+ .dsub{cursor:pointer;text-align:left;font-family:inherit;border:1px solid var(--g2,rgba(0,0,0,.08));border-radius:22px;padding:18px 20px;background:var(--w);color:var(--k);display:flex;flex-direction:column;gap:3px;transition:.22s;box-shadow:0 8px 24px rgba(0,0,0,.05)}
+ .dsub i{width:40px;height:40px;border-radius:13px;background:rgba(224,30,43,.1);color:var(--r);display:grid;place-items:center;margin-bottom:8px;transition:.22s}
+ .dsub b{font-size:16px;line-height:1.2}.dsub small{font-size:12px;color:var(--g3);font-weight:600}
+ .dsub:hover{transform:translateY(-5px);border-color:var(--r);box-shadow:0 20px 40px rgba(224,30,43,.2)}
+ .dsub:hover i{background:var(--r);color:#fff;transform:rotate(-8deg) scale(1.08)}
+}
+
+@media (min-width:1000px){
+ #pg .page>.dh{grid-column:1/-1!important}
+ .dh-main small,.nside small{color:#fff!important}
+ .dh-main p,.dh-main h2,.dh-xp{color:#fff!important}
+ .nside b,.nside span{color:#fff!important}
+}
+@media (min-width:1700px){.dh-subs{grid-template-columns:repeat(7,minmax(0,1fr))}}
+
+@media (min-width:1000px){
+ #pg .page>*:not(.card):not(.dh){align-self:start}
+ #pg .page .dfs,#pg .page .gchips{flex-wrap:wrap!important;overflow:visible!important}
+ #pg .page .tabs{align-self:start}
+}
+@media (min-width:1500px){
+ #pg .page:has(>.dh){grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ #pg .page:has(>.dh)>.card.k.ah{grid-column:1/-1}
+ #pg .page:has(>.dh) .topsq{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
 </style>
 </head>
 <body>
@@ -8900,6 +8974,56 @@ const dqXP=r=>r<950?8:r<1300?12:r<1600?16:20;
  const Qr=Q,q=Qr&&Qr.qs&&Qr.qs[Qr.i];
  if(Qr&&q&&(Qr.title||'').indexOf('Дуэль')===0){Qr._dxp=Qr._dxp||0;if(ok&&q.r)Qr._dxp+=dqXP(q.r)}
  return _fr2.apply(this,arguments)}}
+
+/* ===== v12: desktop dashboard ===== */
+(function(){
+const DSK=()=>window.innerWidth>=1100;
+[['Что учим сегодня?','What shall we learn today?','Бүгін не оқимыз?'],
+['Продолжай путь к рангу','Keep climbing to the next rank','Келесі дәрежеге жол жалғасын'],
+['Дуэль 1v1','Duel 1v1','Дуэль 1v1'],['Курсы','Courses','Курстар'],['Практика','Practice','Практика'],
+['Опыт','Experience','Тәжірибе'],['Серия дней','Day streak','Күн сериясы'],['Заданий выполнено','Tasks done','Орындалған тапсырма'],['Побед в дуэлях','Duel wins','Дуэльдегі жеңіс'],
+['Быстрая дуэль по предметам','Quick duel by subject','Пәндер бойынша жылдам дуэль'],['Путь рангов','Rank path','Дәреже жолы'],
+['XP до следующего ранга','XP to next rank','Келесі дәрежеге дейін XP'],['Максимальный ранг','Max rank','Ең жоғары дәреже'],
+['вопросов','questions','сұрақ'],['Твой ранг','Your rank','Сенің дәрежең']
+].forEach(([r,e,k])=>{if(!DICT[r])DICT[r]=[e,k]});
+const tr=n=>{const l=typeof lang==='function'?lang():'ru';return l!=='ru'&&DICT[n]?DICT[n][l==='en'?0:1]:n};
+function rk(){const a=arena();const cur=AR[a.i][0],nx=a.next?a.next[0]:null;const xp=S.xp|0;const pct=nx?Math.max(0,Math.min(100,Math.round((xp-cur)/(nx-cur)*100))):100;return{a,xp,cur,nx,pct,name:AR[a.i][1],nn:a.next?tr(a.next[1]):null}}
+function hero(){
+ const r=rk();
+ const stats=[['Опыт',r.xp+' XP','spark'],['Серия дней',(S.streak|0),'flame'],['Заданий выполнено',(S.tasks|0),'check'],['Побед в дуэлях',(S.wins|0),'arena']];
+ const subs=DCR.map(x=>`<button class="dsub" data-dq="${x[0]}"><i>${ic(x[2],22)}</i><b>${x[1]}</b><small>${DQ[x[0]]?DQ[x[0]].length:200} вопросов</small></button>`).join('');
+ const lad=AR.map((x,i)=>`<div class="dl${i<r.a.i?' d':''}${i===r.a.i?' c':''}"><i>${i+1}</i><b>${x[1]}</b><small>${x[0]} XP</small></div>`).join('<u></u>');
+ return `<div class="dh">
+ <div class="dh-top">
+  <div class="dh-main"><small>QABILET · ${r.name}</small><h2>Что учим сегодня?</h2>
+   <p data-nt>${r.nn?({ru:'Продолжай путь к рангу «'+r.nn+'»',en:'Keep climbing to «'+r.nn+'»',kk:'«'+r.nn+'» дәрежесіне жол жалғасын'}[typeof lang==='function'?lang():'ru']||''):'Максимальный ранг'}</p>
+   <div class="dh-bar"><u style="width:${Math.max(r.pct,3)}%"></u></div>
+   <div class="dh-xp" data-nt>${r.nx?(r.nx-r.xp)+({ru:' XP до следующего ранга',en:' XP to next rank',kk:' XP келесі дәрежеге дейін'}[typeof lang==='function'?lang():'ru']||''):'Максимальный ранг'}</div>
+   <div class="dh-btns"><button data-dgo="3" class="p">⚔ Дуэль 1v1</button><button data-dgo="1">Курсы</button><button data-dgo="2">Практика</button></div>
+  </div>
+  <div class="dh-stats">${stats.map(s=>`<div class="dst"><i>${ic(s[2],22)}</i><b>${s[1]}</b><small>${s[0]}</small></div>`).join('')}</div>
+ </div>
+ <div class="dh-sec">Путь рангов</div><div class="dh-lad">${lad}</div>
+ <div class="dh-sec">Быстрая дуэль по предметам</div><div class="dh-subs">${subs}</div>
+</div>`}
+const _p0=PG[0];
+PG[0]=function(){const h=_p0.apply(this,arguments);return DSK()?hero()+h:h};
+$('#pg').addEventListener('click',e=>{
+ const g=e.target.closest('[data-dgo]');if(g){goTab(+g.dataset.dgo);return}
+ const d=e.target.closest('[data-dq]');if(d){S.duelField=d.dataset.dq;try{save()}catch(_){ }goTab(3)}
+});
+/* sidebar card */
+function side(){
+ const n=$('#nav');if(!n||!DSK())return;let c=n.querySelector('.nside');
+ if(!c){c=document.createElement('div');c.className='nside';n.appendChild(c)}
+ const r=rk();
+ c.innerHTML=`<small>Твой ранг</small><b>${r.name}</b><div class="dh-bar"><u style="width:${Math.max(r.pct,3)}%"></u></div><span>${r.xp} XP${r.nx?' / '+r.nx:''}</span>`;
+ if(typeof lang==='function'&&lang()!=='ru')walk(c,true)}
+const _gt=goTab;goTab=function(){const v=_gt.apply(this,arguments);try{side()}catch(e){}return v};
+setInterval(()=>{try{side()}catch(e){}},2500);
+window.addEventListener('resize',()=>{try{side()}catch(e){}});
+try{side()}catch(e){}
+})();
 </script>
 </body>
 </html>
