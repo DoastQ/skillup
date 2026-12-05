@@ -3212,10 +3212,10 @@ ${c.units.map((u,i)=>unitHTML(c,u,i)).join('')}
 
 
 const DUEL_MODES=[
- ['starter','Старт','600–950'],
- ['intermediate','База','950–1300'],
- ['advanced','Профи','1300–1600'],
- ['expert','Мастер','1600+'],
+ ['starter','Старт','+8 XP за ответ'],
+ ['intermediate','База','+12 XP за ответ'],
+ ['advanced','Профи','+16 XP за ответ'],
+ ['expert','Мастер','+20 XP за ответ'],
  ['adapt','Адаптив','Под уровень']
 ];
 function duelCR(){const f=S.duelField||'all';if(f==='all')return['all','Все предметы (Микс)','spark','Programming'];return CR.find(x=>x[0]===f)||CR[0]}
@@ -3280,10 +3280,10 @@ function pArena(){
 ${arenaInfoHTML()}
 
 <div class="card k ah" hidden><small>Текущий уровень</small><h2>${a.n}</h2><div class="ev"><b>${B('elo')}</b><small>рейтинг</small></div>${a.next?`${bar('arena',100)}<small style="display:block;margin-top:8px">До ${a.next[1]}: ${Math.max(0,a.next[0]-S.elo)}</small>`:''}</div>
-<div class="sec"><h3>1. Предмет / отрасль</h3><small>${ALL_QB.length} вопр.</small></div>
+<div class="sec"><h3>1. Предмет</h3><small>${DQ_ALL.length} вопр.</small></div>
 <div class="dfs">
- <button class="dchip ${df==='all'?'on':''}" data-act="dfield" data-arg="all">${ic('spark',16)}<span><b>Микс (Все)</b><small>${ALL_QB.length} вопр.</small></span></button>
- ${CR.map(x=>{const cnt=ALL_QB.filter(q=>q.d===x[0]).length;return`<button class="dchip ${df===x[0]?'on':''}" data-act="dfield" data-arg="${x[0]}">${ic(x[2],16)}<span><b>${x[1]}</b><small>${cnt} вопр.</small></span></button>`}).join('')}
+ <button class="dchip ${df==='all'?'on':''}" data-act="dfield" data-arg="all">${ic('spark',16)}<span><b>Микс (Все)</b><small>${DQ_ALL.length} вопр.</small></span></button>
+ ${DCR.map(x=>{const cnt=DQ[x[0]].length;return`<button class="dchip ${df===x[0]?'on':''}" data-act="dfield" data-arg="${x[0]}">${ic(x[2],16)}<span><b>${x[1]}</b><small>${cnt} вопр.</small></span></button>`}).join('')}
 </div>
 <div class="sec" style="margin-top:10px"><h3>2. Сложность вопросов</h3><small>Лёгкий вход: Старт</small></div>
 <div class="dfs">
@@ -5412,7 +5412,7 @@ function duelEnd(m,b,opp,cr,maxC){
  
  if(cr&&cr[0]!=='all'&&S.pro[cr[3]]!==undefined)S.pro[cr[3]]=Math.max(500,S.pro[cr[3]]+Math.round(d*.7));
  S.todayDuels=(S.todayDuels||0)+1;
- const comboSc=(maxC||0)>=3?5:0,xpGain=12+m*4+(r===1?12:0);
+ const comboSc=(maxC||0)>=3?5:0,xpGain=((typeof Q!=='undefined'&&Q&&Q._dxp!=null)?Q._dxp:12+m*4)+(r===1?12:0);
  addXP(xpGain);touchStreak();doneTask();
  if(m===5)S.perfect=true;
  if(r===1){S.wins++;S.wstreak++;S.bestStreak=Math.max(S.bestStreak,S.wstreak);gain({sc:25+comboSc})}else{if(r===0)S.wstreak=0;if(m>0)gain({sc:8+comboSc})}
@@ -8834,6 +8834,72 @@ document.addEventListener('click',e=>{
  d.innerHTML=`<div class="ttw"><div class="tt"><i class="tl l4"></i><i class="tl l3"></i><i class="tl l2"></i><i class="tl l1"></i><div class="tplate"><div class="trec"><i class="tlab"><i class="thole"></i></i></div><div class="tarm"><i class="tpiv"></i><i class="tbar"></i><i class="thead"></i></div><i class="tkn k1"></i><i class="tkn k2"></i><i class="tkn k3"></i></div></div><span class="tn n1">♪</span><span class="tn n2">♫</span><span class="tn n3">♪</span></div>`;
  st.insertBefore(d,st.firstChild);
 })();
+
+/* ===== v11: дуэли — школьные предметы, по 200 вопросов, от лёгких к сложным; XP по сложности ===== */
+const DCR=[
+ ['math','Математика','target','math',['math','alg','geom']],
+ ['phys','Физика','spark','phys',['phys']],
+ ['chem','Химия','flask','chem',['chem']],
+ ['bio','Биология','heart','bio',['bio']],
+ ['geo','География','map','geo',['geo']],
+ ['hist','История Казахстана','book','hist',['hist']],
+ ['whist','Всемирная история','globe','whist',['whist']],
+ ['info','Информатика','code','info',['info']],
+ ['eng','Английский язык','globe','eng',['eng']],
+ ['kaz','Қазақ тілі мен әдебиеті','pen','kaz',['kaz']],
+ ['rus','Русский язык','pen','rus',['rus']],
+ ['rlit','Русская литература','book','rlit',['rlit']],
+ ['law','Основы права','shield','law',['law']]
+];
+const DQ={},DQ_ALL=[];
+const DQ_TIERS=[['starter',600,350],['intermediate',950,350],['advanced',1300,300],['expert',1600,200]];
+(function(){
+ const gr=g=>/^\d+$/.test(String(g))?+g:(String(g)==='c1'?12:13);
+ DCR.forEach(([id,n,icn,pro,src])=>{
+  let pool=[];
+  src.forEach(s=>Object.keys(SCH_BANK[s]||{}).forEach(g=>SCH_BANK[s][g].forEach(t=>t[1].forEach(q=>pool.push({g:gr(g),t:t[0],q:q[0],o:q[1],e:q[2]||'',h:q[3]||fnv(s+'|'+g+'|'+q[0])})))));
+  if(id==='law')ALL_QB.filter(q=>q.d==='law').forEach(q=>{const o=[q.o[q.a]].concat(q.o.filter((x,i)=>i!==q.a));pool.push({g:14,t:q.s||'Право',q:q.q,o,e:q.e||'',h:'a'+q.id})});
+  pool=pool.map((x,i)=>[x,i]).sort((a,b)=>a[0].g-b[0].g||a[1]-b[1]).map(x=>x[0]);
+  const N=pool.length,K=Math.min(200,N),pick=[];
+  for(let k=0;k<K;k++)pick.push(pool[Math.floor((k+.5)*N/K)]);
+  DQ[id]=pick.map((x,i)=>{
+   const ti=Math.min(3,Math.floor(i*4/K)),t0=ti*K/4,sz=K/4,fr=Math.min(.999,(i-t0)/sz),T=DQ_TIERS[ti];
+   const it={id:'dq-'+x.h,d:id,s:x.t,r:T[1]+Math.floor(fr*(T[2]-1)),t:T[0],q:x.q,o:x.o,e:x.e};DQ_ALL.push(it);return it});
+ });
+})();
+function dqOut(q){
+ const o=shuf(q.o.map((t,i)=>({t,c:i===0})));
+ return{id:q.id,d:q.d,s:q.s,r:q.r,t:q.t,q:esc(q.q),o:o.map(x=>esc(x.t)),a:o.findIndex(x=>x.c),e:q.e?esc(q.e):'',lvl:q.r<950?0:q.r<1300?1:2}}
+function dqPick({domain='all',tier=null,count=5,adaptive=false}){
+ const pool=domain==='all'?DQ_ALL:(DQ[domain]||DQ_ALL),seen=getSeen(),res=[];
+ if(tier&&!adaptive){
+  const p=pool.filter(q=>q.t===tier);let un=shuf(p.filter(q=>!seen[q.id]));
+  if(un.length<count){p.forEach(q=>delete seen[q.id]);un=shuf(p.slice())}
+  un.slice(0,count).forEach(q=>res.push(q));
+ }else{
+  const base=600+Math.min(1,(S.xp|0)/5000)*1200,used=new Set();
+  for(let k=0;k<count;k++){
+   const t=base+(k-(count-1)/2)*70;
+   let c=pool.filter(q=>!used.has(q.id)&&!seen[q.id]);if(c.length<5)c=pool.filter(q=>!used.has(q.id));
+   c.sort((a,b)=>Math.abs(a.r-t)-Math.abs(b.r-t));
+   const q=c[rnd(0,Math.min(4,c.length-1))];if(q){used.add(q.id);res.push(q)}
+  }
+ }
+ res.forEach(q=>{seen[q.id]=1});
+ return res.sort((a,b)=>a.r-b.r).map(dqOut)}
+{const _pbe=pickByElo;pickByElo=function(o){o=o||{};if(o.domain==='all'||DQ[o.domain])return dqPick(o);return _pbe(o)}}
+{const _bam=buildArenaMatch;buildArenaMatch=function(o){o=o||{};if(o.domain==='all'||DQ[o.domain])return dqPick({domain:o.domain,tier:o.tier==='adapt'?null:o.tier,adaptive:o.tier==='adapt',count:o.count||5});return _bam(o)}}
+duelCR=function(){const f=S.duelField||'all';if(f==='all')return['all','Все предметы (Микс)','spark','Programming'];return DCR.find(x=>x[0]===f)||['all','Все предметы (Микс)','spark','Programming']};
+{const _ap=applyState;applyState=function(d){_ap(d);if(S.duelField!=='all'&&!DCR.some(x=>x[0]===S.duelField))S.duelField='all'}}
+if(S.duelField!=='all'&&!DCR.some(x=>x[0]===S.duelField))S.duelField='all';
+[['Предмет','Subject','Пән'],['Все предметы (Микс)','All subjects (Mix)','Барлық пәндер (Микс)'],['Русская литература','Russian literature','Орыс әдебиеті'],['Всемирная история','World history','Дүниежүзі тарихы'],['История Казахстана','History of Kazakhstan','Қазақстан тарихы'],['Қазақ тілі мен әдебиеті','Kazakh language & literature','Қазақ тілі мен әдебиеті'],['за ответ','per answer','жауап үшін']
+].forEach(([r,e,k])=>{DICT[r]=[e,k]});
+/* XP в дуэли = сумма за верные ответы по сложности вопроса (+12 за победу) */
+const dqXP=r=>r<950?8:r<1300?12:r<1600?16:20;
+{const _fr2=finishRound;finishRound=function(ok){
+ const Qr=Q,q=Qr&&Qr.qs&&Qr.qs[Qr.i];
+ if(Qr&&q&&(Qr.title||'').indexOf('Дуэль')===0){Qr._dxp=Qr._dxp||0;if(ok&&q.r)Qr._dxp+=dqXP(q.r)}
+ return _fr2.apply(this,arguments)}}
 </script>
 </body>
 </html>
