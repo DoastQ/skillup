@@ -2326,6 +2326,21 @@ html[data-theme=dark] .tt .l4,html[data-theme=amoled] .tt .l4{background:#18181d
  #pg .page:has(>.dh)>.card.k.ah{grid-column:1/-1}
  #pg .page:has(>.dh) .topsq{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 }
+
+/* ===== Desktop profile banner (PC) ===== */
+@media (min-width:900px){
+ #pg .page>.pb{
+  height:clamp(190px,18vw,300px)!important;
+  margin:14px 0 0!important;
+  border-radius:28px!important;
+  background-size:cover!important;
+  background-repeat:no-repeat!important;
+  background-position:center 25%!important;
+  box-shadow:0 14px 36px rgba(0,0,0,.12);
+ }
+ #pg .page>.pr{padding:0 24px}
+ #pg .page>div:has(>.pnm){padding:0 24px}
+}
 </style>
 </head>
 <body>
@@ -5604,9 +5619,9 @@ function processImage(file,w,h,cb){
  img.onload=()=>{
   const r=Math.max(w/img.width,h/img.height),nw=img.width*r,nh=img.height*r;
   const cv=document.createElement('canvas');cv.width=w;cv.height=h;
-  const g=cv.getContext('2d');g.drawImage(img,(w-nw)/2,(h-nh)/2,nw,nh);
+  const g=cv.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(img,(w-nw)/2,(h-nh)/2,nw,nh);
   URL.revokeObjectURL(url);
-  try{cb(cv.toDataURL('image/jpeg',.82))}catch(e){toast('Не удалось обработать фото','image')}
+  try{cb(cv.toDataURL('image/jpeg',.86))}catch(e){toast('Не удалось обработать фото','image')}
  };
  img.onerror=()=>{URL.revokeObjectURL(url);toast('Формат не поддерживается','image')};
  img.src=url;
@@ -5625,7 +5640,7 @@ $('#fileAv').addEventListener('change',e=>{
 });
 $('#fileBn').addEventListener('change',e=>{
  const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
- processImage(f,800,360,d=>{S.custom.banner=d;S.eq.banner='myphoto';S.own.myphoto=1;save();if($('#sh').classList.contains('show'))setSheet(profileEditHTML());hdr();rerender();toast('Баннер обновлён','image')});
+ processImage(f,1280,576,d=>{S.custom.banner=d;S.eq.banner='myphoto';S.own.myphoto=1;save();if($('#sh').classList.contains('show'))setSheet(profileEditHTML());hdr();rerender();toast('Баннер обновлён','image')});
 });
 
 
